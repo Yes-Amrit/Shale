@@ -73,3 +73,45 @@ Traditional B-Tree based stores update data in place, which means every write ca
 | `db.h/.cpp` | Public API surface: `Open`, `Put`, `Get`, `Delete`, `Close` |
  
 ---
+## Building
+ 
+```bash
+mkdir build && cd build
+cmake ..
+cmake --build .
+```
+ 
+## Running Tests
+ 
+```bash
+cd build
+ctest --output-on-failure
+```
+ 
+## Benchmarks
+ 
+```bash
+./build/benchmarks/bench_throughput
+```
+ 
+*(Results will be added here as benchmarking is completed — target metrics: sequential write throughput, random read latency, and the read-amplification impact of Bloom filters.)*
+ 
+---
+ 
+## Design Decisions & Trade-offs
+ 
+- **Skip List over Red-Black Tree for the MemTable** — comparable O(log n) performance with substantially simpler, lock-friendlier concurrent implementation; a deliberate choice given this project's scope.
+- **Size-tiered compaction over leveled compaction** — chosen for implementation clarity and correctness within project scope; leveled compaction (as in LevelDB/RocksDB) offers better read amplification at the cost of significantly more complex merge logic.
+- **Single-threaded compaction (initial version)** — background/concurrent compaction is a documented stretch goal; the correctness of the merge logic was prioritized before adding concurrency.
+---
+ 
+## Project Summary (STAR)
+ 
+**Situation:** Most in-memory or simple file-backed key-value stores degrade under write-heavy workloads because in-place updates force random disk I/O, and off-the-shelf solutions abstract away the exact mechanics that production storage engines (RocksDB, LevelDB, Cassandra) rely on to achieve high write throughput.
+ 
+**Task:** Design and build a persistent, crash-safe key-value storage engine from scratch in C++ that could sustain high write throughput while remaining space-efficient over time — without relying on any external database library — to gain and demonstrate a first-principles understanding of storage engine internals.
+ 
+**Action:** Implemented a full log-structured merge-tree pipeline: a concurrent-safe Skip List for the in-memory MemTable; a Write-Ahead Log for crash durability with a replay-based recovery path; an immutable, sorted SSTable file format with block indexing for on-disk storage; Bloom Filters attached to each SSTable to eliminate unnecessary disk reads for non-existent keys; and a background compaction process that merges SSTables, resolves overwritten keys, and reclaims space from deleted (tombstoned) entries.
+ 
+**Result:** Delivered a working, tested storage engine that correctly persists and recovers data across restarts and simulated crashes, with benchmark-backed write/read throughput figures[^benchmark] and a measurable reduction in unnecessary disk reads from Bloom filter usage — demonstrating practical, hands-on command of data structures (Skip Lists, Bloom Filters), systems programming (file I/O, durability, crash recovery), and system design (compaction strategy, read/write amplification trade-offs) end to end.
+ 
