@@ -14,6 +14,17 @@ include_directories(${CMAKE_SOURCE_DIR}/include)
 # ---------------------------------------------------------
 add_executable(shale_app src/main.cpp)
 
+# Skip list test binary — separate executable so tests can be run
+# independently of the main program.
+add_executable(test_skiplist
+    tests/test_skiplist.cpp
+    src/skiplist.cpp
+)
+target_include_directories(test_skiplist PRIVATE include)
+
+enable_testing()
+add_test(NAME SkipListTests COMMAND test_skiplist)
+
 # ---------------------------------------------------------
 # 2. GOOGLE TEST SETUP (For Step 3 later today)
 # ---------------------------------------------------------
