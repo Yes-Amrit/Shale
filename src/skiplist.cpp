@@ -166,4 +166,16 @@ std::vector<std::string> SkipList::sortedKeys() const {
   return keys;
 }
 
+std::vector<std::pair<std::string, std::string>> SkipList::sortedEntries()
+    const {
+  std::vector<std::pair<std::string, std::string>> entries;
+  entries.reserve(size_);
+  Node* current = head_->forward[0];
+  while (current != nullptr) {
+    entries.emplace_back(current->key, current->value);
+    current = current->forward[0];
+  }
+  return entries;
+}
+
 }  // namespace shale

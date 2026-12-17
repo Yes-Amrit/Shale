@@ -18,6 +18,7 @@
 #include <cstdint>
 #include <random>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace shale {
@@ -64,6 +65,10 @@ class SkipList {
   // list (level 0), which always contains every node — useful for tests
   // and eventually for iterating the MemTable during a flush.
   std::vector<std::string> sortedKeys() const;
+
+  // Same walk as sortedKeys(), but returns key and value together, so the
+  // MemTable doesn't have to search again for every key during a flush.
+  std::vector<std::pair<std::string, std::string>> sortedEntries() const;
 
  private:
   // A single node in the list. `forward` holds one pointer per level this
