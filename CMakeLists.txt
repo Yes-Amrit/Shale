@@ -5,12 +5,11 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# All engine code goes into one library. When I add wal.cpp, sstable.cpp
-# etc., I only need to add the file name here.
 add_library(shale_core
     src/skiplist.cpp
     src/memtable.cpp
     src/wal.cpp
+    src/sstable.cpp
 )
 target_include_directories(shale_core PUBLIC include)
 
@@ -29,3 +28,7 @@ add_test(NAME MemTableTests COMMAND test_memtable)
 add_executable(test_wal_recovery tests/test_wal_recovery.cpp)
 target_link_libraries(test_wal_recovery PRIVATE shale_core)
 add_test(NAME WalRecoveryTests COMMAND test_wal_recovery)
+
+add_executable(test_sstable tests/test_sstable.cpp)
+target_link_libraries(test_sstable PRIVATE shale_core)
+add_test(NAME SSTableTests COMMAND test_sstable)
