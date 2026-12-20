@@ -10,6 +10,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(shale_core
     src/skiplist.cpp
     src/memtable.cpp
+    src/wal.cpp
 )
 target_include_directories(shale_core PUBLIC include)
 
@@ -24,3 +25,7 @@ add_test(NAME SkipListTests COMMAND test_skiplist)
 add_executable(test_memtable tests/test_memtable.cpp)
 target_link_libraries(test_memtable PRIVATE shale_core)
 add_test(NAME MemTableTests COMMAND test_memtable)
+
+add_executable(test_wal_recovery tests/test_wal_recovery.cpp)
+target_link_libraries(test_wal_recovery PRIVATE shale_core)
+add_test(NAME WalRecoveryTests COMMAND test_wal_recovery)
