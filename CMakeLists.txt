@@ -10,6 +10,7 @@ add_library(shale_core
     src/memtable.cpp
     src/wal.cpp
     src/sstable.cpp
+    src/db.cpp
 )
 target_include_directories(shale_core PUBLIC include)
 
@@ -32,3 +33,7 @@ add_test(NAME WalRecoveryTests COMMAND test_wal_recovery)
 add_executable(test_sstable tests/test_sstable.cpp)
 target_link_libraries(test_sstable PRIVATE shale_core)
 add_test(NAME SSTableTests COMMAND test_sstable)
+
+add_executable(test_db tests/test_db.cpp)
+target_link_libraries(test_db PRIVATE shale_core)
+add_test(NAME DBTests COMMAND test_db)
