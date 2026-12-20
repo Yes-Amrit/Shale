@@ -5,11 +5,14 @@
 //
 // Layout:
 //   data    records in key order (tombstones included)
+//   bloom   Bloom filter over every key in this file (tombstones too)
 //   index   every 16th key and where its record starts
-//   footer  index offset 8 | index count 4 | crc32 4 | magic 4
+//   footer  index offset 8 | index count 4 | bloom offset 8 | crc32 4 |
+//           magic 4
 //
-// The index is "sparse": I keep it in memory, jump to the right block of 16
-// records, and scan only that block instead of the whole file.
+// A lookup first asks the Bloom filter. "Definitely not" ends it with no
+// disk read. Otherwise the sparse index (kept in memory) points to the one
+// block of 16 records that can hold the key, and only that block is read.
 
 #ifndef SHALE_SSTABLE_H
 #define SHALE_SSTABLE_H
@@ -21,6 +24,7 @@
 #include <utility>
 #include <vector>
 
+#include "bloom_filter.h"
 #include "memtable.h"
 
 namespace shale {
@@ -42,6 +46,10 @@ class SSTable {
   // Everything in the file, in order. Compaction will need this.
   std::vector<Entry> entries() const;
 
+  // How many times get() actually went to disk. Only here so tests and
+  // benchmarks can show what the Bloom filter saves.
+  uint64_t blockReads() const { return blockReads_; }
+
  private:
   SSTable() = default;
 
@@ -49,8 +57,10 @@ class SSTable {
   std::string readRange(uint64_t begin, uint64_t end) const;
 
   std::string path_;
+  BloomFilter bloom_;
   std::vector<std::pair<std::string, uint64_t>> index_;
   uint64_t dataEnd_ = 0;  // where the data part stops
+  mutable uint64_t blockReads_ = 0;
 };
 
 }  // namespace shale

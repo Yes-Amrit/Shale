@@ -49,6 +49,21 @@ int main() {
     CHECK(table->entries().size() == 100);
   }
 
+  // Bloom filter: 1000 keys that are NOT in the file, but sit inside its
+  // key range, so the sparse index alone would send every one to disk.
+  {
+    auto table = SSTable::open(path);
+    CHECK(table != nullptr);
+    std::string value;
+    for (int i = 0; i < 100; i++)
+      for (int j = 0; j < 10; j++)
+        CHECK(table->get(keyFor(i * 2) + "-" + std::to_string(j), &value) ==
+              LookupResult::kNotFound);
+    std::cout << "disk reads for 1000 absent keys: " << table->blockReads()
+              << std::endl;
+    CHECK(table->blockReads() < 50);  // without the filter it would be 1000
+  }
+
   // a damaged file must be refused
   {
     std::fstream f(path, std::ios::binary | std::ios::in | std::ios::out);
