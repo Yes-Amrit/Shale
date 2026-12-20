@@ -64,7 +64,8 @@ bool SSTable::write(const std::string& path,
   return !error;
 }
 
-std::unique_ptr<SSTable> SSTable::open(const std::string& path) {
+std::unique_ptr<SSTable> SSTable::open(const std::string& path,
+                                       bool useBloom) {
   std::ifstream in(path, std::ios::binary);
   if (!in) return nullptr;
   // Reads the whole file once to verify the checksum.
@@ -82,6 +83,7 @@ std::unique_ptr<SSTable> SSTable::open(const std::string& path) {
 
   std::unique_ptr<SSTable> table(new SSTable());
   table->path_ = path;
+  table->useBloom_ = useBloom;
   table->dataEnd_ = bloomOffset;
   if (!BloomFilter::deserialize(
           file.substr(bloomOffset, indexOffset - bloomOffset),
@@ -113,7 +115,7 @@ std::string SSTable::readRange(uint64_t begin, uint64_t end) const {
 LookupResult SSTable::get(const std::string& key,
                           std::string* out_value) const {
   // "Definitely not here" costs no disk read at all.
-  if (!bloom_.mayContain(key)) return LookupResult::kNotFound;
+  if (useBloom_ && !bloom_.mayContain(key)) return LookupResult::kNotFound;
 
   // First index key that is bigger than `key`. The block before it is the
   // only place `key` can be.

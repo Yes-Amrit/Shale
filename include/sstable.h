@@ -37,7 +37,10 @@ class SSTable {
                     const std::vector<Entry>& entries);
 
   // Returns nullptr if the file is missing or damaged.
-  static std::unique_ptr<SSTable> open(const std::string& path);
+  // useBloom=false ignores the Bloom filter. That exists ONLY so the
+  // benchmark can measure what the filter saves. Real code leaves it on.
+  static std::unique_ptr<SSTable> open(const std::string& path,
+                                       bool useBloom = true);
 
   // Same three answers as the MemTable. Throws if the file can't be read,
   // because saying "not found" then could bring back an older value.
@@ -61,6 +64,7 @@ class SSTable {
   std::vector<std::pair<std::string, uint64_t>> index_;
   uint64_t dataEnd_ = 0;  // where the data part stops
   mutable uint64_t blockReads_ = 0;
+  bool useBloom_ = true;
 };
 
 }  // namespace shale
