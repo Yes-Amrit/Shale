@@ -12,6 +12,7 @@ add_library(shale_core
     src/sstable.cpp
     src/db.cpp
     src/bloom_filter.cpp
+    src/compaction.cpp
 )
 target_include_directories(shale_core PUBLIC include)
 
@@ -42,3 +43,7 @@ add_test(NAME DBTests COMMAND test_db)
 add_executable(test_bloom_filter tests/test_bloom_filter.cpp)
 target_link_libraries(test_bloom_filter PRIVATE shale_core)
 add_test(NAME BloomFilterTests COMMAND test_bloom_filter)
+
+add_executable(test_compaction tests/test_compaction.cpp)
+target_link_libraries(test_compaction PRIVATE shale_core)
+add_test(NAME CompactionTests COMMAND test_compaction)

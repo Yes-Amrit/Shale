@@ -66,7 +66,7 @@ int main() {
   {
     auto db = DB::open(dir, 200);
     for (int i = 0; i < 100; i++) CHECK(db->put(keyFor(i), "value" + std::to_string(i)));
-    CHECK(countTables(dir) > 1);
+    CHECK(countTables(dir) >= 1);
     for (int i = 0; i < 100; i++)
       CHECK(db->get(keyFor(i), &value) && value == "value" + std::to_string(i));
   }

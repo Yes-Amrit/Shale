@@ -5,12 +5,15 @@
 // Delete and Close.
 //
 // A database is one folder:
-//   wal.log      writes that are not in an SSTable yet
-//   000001.sst   flushed tables. A bigger number means a newer table.
+//   wal.log             writes that are not in an SSTable yet
+//   000001.sst          a flushed table. A bigger number means newer.
+//   000004-000001.sst   a compacted table. It replaced tables 1 to 4.
 //
 // Write path: WAL -> MemTable -> (when full) new SSTable, then the WAL is
 // emptied. Read path: MemTable -> SSTables from newest to oldest. The first
 // table that knows the key (value OR tombstone) gives the answer.
+//
+// After a flush, tables of similar size are merged (see compaction.h).
 //
 // Not thread-safe. One DB object, one thread.
 
@@ -55,15 +58,27 @@ class DB {
  private:
   DB(const std::string& dir, size_t memtableBytes);
 
+  // One SSTable on disk. It covers the file numbers lo..hi. A plain flushed
+  // table has lo == hi, a compacted one covers the tables it replaced.
+  struct TableFile {
+    uint64_t lo;
+    uint64_t hi;
+    std::string path;
+    uint64_t bytes;
+    std::unique_ptr<SSTable> table;
+  };
+
   bool apply(ValueType type, const std::string& key,
              const std::string& value);
   bool flush();
+  void maybeCompact();
+  bool compactRun(size_t begin, size_t end);
 
   std::string dir_;
   size_t memtableBytes_;
   std::unique_ptr<MemTable> memtable_;
   std::unique_ptr<WriteAheadLog> wal_;
-  std::vector<std::unique_ptr<SSTable>> tables_;  // oldest first
+  std::vector<TableFile> tables_;  // oldest first
   uint64_t nextFileNumber_ = 1;
   bool closed_ = false;
 };
